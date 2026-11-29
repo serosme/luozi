@@ -4,10 +4,9 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { buffer } from 'node:stream/consumers'
 import { Microphone } from 'decibri'
-import { parse } from 'smol-toml'
 
 const endpoint = 'https://ws-lcd36h8nvhamvqa8.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation'
-const confPath = join(homedir(), '.config', 'luozi', 'config.toml')
+const confPath = join(homedir(), '.config', 'luozi', 'config.json')
 const SAMPLE_RATE = 16000
 
 export interface Recording { stop: () => Promise<Buffer> }
@@ -25,7 +24,7 @@ export async function record(): Promise<Recording> {
 }
 
 export async function transcribe(pcm: Buffer): Promise<string> {
-  const { asr } = parse(readFileSync(confPath, 'utf-8')) as { asr?: { sk: string, hotwords?: Record<string, number> } }
+  const { asr } = JSON.parse(readFileSync(confPath, 'utf-8')) as { asr?: { sk: string, hotwords?: Record<string, number> } }
   if (!asr?.sk)
     throw new Error('missing asr.sk')
 
