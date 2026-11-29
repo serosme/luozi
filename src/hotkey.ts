@@ -12,7 +12,7 @@ export function startHotkey(down: () => unknown, up: () => unknown): void {
       timer = undefined
       armed = true
       down()
-    }, 150)
+    }, 80)
   })
 
   uIOhook.on('keyup', (e) => {
