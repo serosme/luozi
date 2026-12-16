@@ -6,7 +6,7 @@ const settings = useSettings()
 
 <template>
   <UApp :locale="zh_cn">
-    <NuxtPage :settings-loading="settings.loading.value" />
+    <NuxtPage />
     <SettingsModal :settings="settings" />
     <AppCommandPalette />
   </UApp>

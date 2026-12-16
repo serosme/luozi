@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { DictationState } from '#shared/ipc'
 
-const props = defineProps<{ settingsLoading: boolean }>()
+const { displayName } = useAppConfig()
 const api = window.electronAPI
 const settings = useSavedSettings()
+const loading = useSettingsLoading()
 const state = ref<DictationState>({ phase: 'idle', lastText: '' })
 const result = ref<HTMLElement>()
 const toast = useToast()
@@ -27,7 +28,7 @@ const status = computed(() => {
       dot: 'bg-blue-500',
     }
   }
-  if (props.settingsLoading)
+  if (loading.value)
     return
   return settings.value.asr.sk
     ? { label: '已就绪', dot: 'bg-emerald-500' }
@@ -45,7 +46,7 @@ onScopeDispose(unsubscribe)
 <template>
   <div class="grid min-h-screen grid-rows-[auto_1fr_auto]">
     <header class="flex items-center gap-2 px-5 py-3 [app-region:drag]">
-      <span class="mr-auto font-semibold tracking-wide">Luozi</span>
+      <span class="mr-auto font-semibold tracking-wide">{{ displayName }}</span>
       <button aria-label="隐藏到托盘" class="size-8 rounded-md hover:bg-elevated [app-region:no-drag]" @click="api.hideWindow()">
         <svg viewBox="0 0 16 16" class="mx-auto size-4" stroke="currentColor"><path d="M3 3L13 13M13 3L3 13" /></svg>
       </button>
@@ -65,7 +66,7 @@ onScopeDispose(unsubscribe)
           </UButton>
         </div>
         <div ref="result" class="h-[clamp(10rem,34vh,24rem)] overflow-y-auto p-4 sm:p-6">
-          <p v-if="state.lastText" class="select-text text-lg leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
+          <p v-if="state.lastText" class="select-text text-lg leading-relaxed whitespace-pre-wrap wrap-anywhere">
             {{ state.lastText }}
           </p>
           <p v-else class="flex h-full items-center justify-center text-sm text-muted">
