@@ -1,17 +1,12 @@
 import type { Buffer } from 'node:buffer'
-import { readFileSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
 import { buffer } from 'node:stream/consumers'
 import { Microphone } from 'decibri'
+import { getSettings } from '../server/index.ts'
 
 const endpoint = 'https://ws-lcd36h8nvhamvqa8.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation'
-const confPath = join(homedir(), '.config', 'luozi', 'config.json')
 const SAMPLE_RATE = 16000
 
-export interface Recording { stop: () => Promise<Buffer> }
-
-export async function record(): Promise<Recording> {
+export async function record() {
   const mic = await Microphone.open({ sampleRate: SAMPLE_RATE, channels: 1 })
   const pcm = buffer(mic)
 
@@ -24,9 +19,13 @@ export async function record(): Promise<Recording> {
 }
 
 export async function transcribe(pcm: Buffer): Promise<string> {
-  const { asr } = JSON.parse(readFileSync(confPath, 'utf-8')) as { asr?: { sk: string, hotwords?: Record<string, number> } }
-  if (!asr?.sk)
-    throw new Error('missing asr.sk')
+  const { asr } = await getSettings()
+  if (!asr.sk)
+    throw new Error('请先在设置中填写识别密钥')
+
+  const vocabulary = asr.hotwords.length
+    ? Object.fromEntries(asr.hotwords.map(word => [word, 4]))
+    : undefined
 
   const res = await fetch(endpoint, {
     method: 'POST',
@@ -49,14 +48,14 @@ export async function transcribe(pcm: Buffer): Promise<string> {
           },
         ],
       },
-      parameters: { format: 'pcm', sample_rate: SAMPLE_RATE, vocabulary: asr.hotwords },
+      parameters: { format: 'pcm', sample_rate: SAMPLE_RATE, vocabulary },
     }),
     signal: AbortSignal.timeout(20_000),
   })
 
-  const body = await res.text()
   if (!res.ok)
-    throw new Error(`${res.status} ${body}`)
+    throw new Error(`识别服务返回 HTTP ${res.status}`)
 
-  return (JSON.parse(body) as { text: string }).text.trim()
+  const body = await res.json() as { text: string }
+  return body.text.trim()
 }

@@ -1,30 +1,23 @@
 {
   "name": "luozi",
   "type": "module",
-  "version": "0.0.1",
   "private": true,
-  "packageManager": "pnpm@12.23.0",
-  "main": "src/main.ts",
+  "packageManager": "pnpm@12.28.0",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json",
+    "dev": "run-p --race --silent \"dev:*\"",
+    "dev:renderer": "pnpm -F @luozi/renderer dev",
+    "dev:desktop": "pnpm -F @luozi/desktop dev",
+    "build": "run-s --silent build:renderer build:desktop",
+    "build:renderer": "pnpm -F @luozi/renderer build",
+    "build:desktop": "pnpm -F @luozi/desktop build",
+    "typecheck": "pnpm -r --if-present run typecheck",
     "lint": "eslint",
-    "lint:fix": "eslint --fix",
-    "dev": "CI=1 electron-forge start",
-    "build": "electron-forge make"
-  },
-  "dependencies": {
-    "decibri": "^5.8.0",
-    "uiohook-napi": "^1.5.5"
+    "lint:fix": "eslint --fix"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
-    "@electron-forge/cli": "^8.0.1",
-    "@electron-forge/maker-zip": "^8.0.1",
-    "@tsconfig/node-ts": "^23.6.5",
-    "@tsconfig/node24": "^24.0.6",
-    "@types/node": "^24.19.2",
-    "electron": "^45.5.0",
     "eslint": "^10.16.0",
-    "typescript": "^6.0.3"
+    "npm-run-all2": "^9.1.0",
+    "typescript": "6.0.3"
   }
 }

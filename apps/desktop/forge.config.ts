@@ -1,0 +1,38 @@
+import type { ForgeConfig } from '@electron-forge/shared-types'
+import { cp } from 'node:fs/promises'
+import path from 'node:path'
+import MakerZIP from '@electron-forge/maker-zip'
+
+// extraResource 把 renderer 的 .output 拷到 <app>/resources/.output
+const rendererOutput = path.resolve(import.meta.dirname, '../renderer/.output')
+
+export default {
+  hooks: {
+    // hoisted 依赖在桌面包目录之外，Forge 不会自动复制。
+    async packageAfterPrune(_config, buildPath, _version, platform, arch) {
+      const modules = [
+        'decibri',
+        `@decibri/decibri-${platform}-${arch}-msvc`,
+        'uiohook-napi',
+        'node-gyp-build',
+      ]
+      for (const name of modules) {
+        await cp(
+          path.resolve(import.meta.dirname, '../../node_modules', name),
+          path.join(buildPath, 'node_modules', name),
+          { recursive: true },
+        )
+      }
+    },
+  },
+  rebuildConfig: {
+    ignoreModules: ['uiohook-napi', 'decibri'],
+  },
+  packagerConfig: {
+    icon: path.resolve(import.meta.dirname, 'assets/icon.ico'),
+    extraResource: [rendererOutput],
+  },
+  makers: [
+    new MakerZIP({}, ['win32']),
+  ],
+} satisfies ForgeConfig

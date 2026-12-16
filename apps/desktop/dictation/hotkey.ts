@@ -1,7 +1,8 @@
 import { uIOhook, UiohookKey } from 'uiohook-napi'
 
-export function startHotkey(down: () => unknown, up: () => unknown): void {
+export function startHotkey(down: () => unknown, up: () => unknown) {
   let timer: NodeJS.Timeout | undefined
+  let restore: NodeJS.Timeout | undefined
   let armed = false
 
   uIOhook.on('keydown', (e) => {
@@ -27,10 +28,15 @@ export function startHotkey(down: () => unknown, up: () => unknown): void {
 
     armed = false
     void up()
-    setTimeout(() => uIOhook.keyTap(UiohookKey.CapsLock, []), 50)
+    restore = setTimeout(() => uIOhook.keyTap(UiohookKey.CapsLock, []), 50)
   })
 
   uIOhook.start()
+  return () => {
+    clearTimeout(timer)
+    clearTimeout(restore)
+    uIOhook.stop()
+  }
 }
 
 export function paste(): void {

@@ -14,5 +14,10 @@ update:
 nodeLinker: hoisted
 shellEmulator: true
 
+packages:
+  - apps/*
+
 allowBuilds:
+  esbuild: true
   uiohook-napi: true
+  vue-demi: true
