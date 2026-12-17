@@ -5,10 +5,13 @@ import { getSettings } from '../server/index.ts'
 
 const endpoint = 'https://ws-lcd36h8nvhamvqa8.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation'
 const SAMPLE_RATE = 16000
+const MIN_PCM_BYTES = SAMPLE_RATE * 2 / 10 // 100ms，单声道 16 位 PCM
 
 export async function record() {
   const mic = await Microphone.open({ sampleRate: SAMPLE_RATE, channels: 1 })
   const pcm = buffer(mic)
+  // 设备断开时立即接住拒绝，stop 仍返回原 Promise 供提交时报告错误。
+  pcm.catch(() => {})
 
   return {
     stop() {
@@ -19,6 +22,9 @@ export async function record() {
 }
 
 export async function transcribe(pcm: Buffer): Promise<string> {
+  if (pcm.length < MIN_PCM_BYTES || pcm.every(byte => byte === 0))
+    return ''
+
   const { asr } = await getSettings()
   if (!asr.sk)
     throw new Error('请先在设置中填写识别密钥')
@@ -53,9 +59,17 @@ export async function transcribe(pcm: Buffer): Promise<string> {
     signal: AbortSignal.timeout(20_000),
   })
 
-  if (!res.ok)
-    throw new Error(`识别服务返回 HTTP ${res.status}`)
-
-  const body = await res.json() as { text: string }
+  const body = await res.json().catch(() => null) as { code?: string, message?: string, text?: string } | null
+  if (!res.ok) {
+    // 此接口将未检测到有效语音作为 HTTP 400 返回。
+    if (res.status === 400 && body?.code === 'CLIENT_ERROR' && body.message === 'ASR_RESPONSE_HAVE_NO_WORDS')
+      return ''
+    const detail = typeof body?.code === 'string'
+      ? `（${body.code}）`
+      : ''
+    throw new Error(`识别服务返回 HTTP ${res.status}${detail}`)
+  }
+  if (typeof body?.text !== 'string')
+    throw new TypeError('识别服务未返回有效的文本结果')
   return body.text.trim()
 }

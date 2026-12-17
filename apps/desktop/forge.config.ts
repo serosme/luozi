@@ -11,10 +11,10 @@ export default {
     // hoisted 依赖在桌面包目录之外，Forge 不会自动复制。
     async packageAfterPrune(_config, buildPath, _version, platform, arch) {
       const modules = [
+        'koffi',
+        `@koromix/koffi-${platform}-${arch}`,
         'decibri',
         `@decibri/decibri-${platform}-${arch}-msvc`,
-        'uiohook-napi',
-        'node-gyp-build',
       ]
       for (const name of modules) {
         await cp(
@@ -26,7 +26,7 @@ export default {
     },
   },
   rebuildConfig: {
-    ignoreModules: ['uiohook-napi', 'decibri'],
+    ignoreModules: ['decibri', 'koffi'],
   },
   packagerConfig: {
     icon: path.resolve(import.meta.dirname, 'assets/icon.ico'),

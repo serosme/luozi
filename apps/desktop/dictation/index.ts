@@ -3,11 +3,14 @@ import { app, clipboard, ipcMain, Notification } from 'electron'
 import { APP_URL } from '../server/index.ts'
 import { getWindows } from '../windows/index.ts'
 import { record, transcribe } from './asr.ts'
-import { paste, startHotkey } from './hotkey.ts'
+import { startHotkey } from './hotkey.ts'
+
+const MAX_RECORDING_MS = 120_000
 
 export function startDictation() {
   const state: DictationState = { phase: 'idle', lastText: '' }
   let session: ReturnType<typeof record> | undefined
+  let limit: NodeJS.Timeout | undefined
   let quitting = false
 
   const homeURL = new URL('/', APP_URL).href
@@ -17,6 +20,8 @@ export function startDictation() {
   })
 
   function update(phase: DictationState['phase']) {
+    if (quitting)
+      return
     state.phase = phase
     for (const { win } of getWindows()) {
       if (win.webContents.getURL() === homeURL)
@@ -29,24 +34,38 @@ export function startDictation() {
       return
     update('recording')
     session = record()
+    limit = setTimeout(cancel, MAX_RECORDING_MS)
     // 松键时统一处理录音错误，包括麦克风尚未打开就已松键的情况。
     session.catch(() => {})
   }
 
-  async function end() {
+  function stopRecording() {
+    clearTimeout(limit)
     const current = session
     session = undefined
-    if (!current)
-      return
+    return current?.then(mic => mic.stop())
+  }
 
+  function cancel() {
+    void stopRecording()?.catch(() => {}).finally(() => update('idle'))
+  }
+
+  const hotkey = startHotkey(begin, end)
+
+  async function end() {
+    const pending = stopRecording()
+    if (!pending)
+      return
     update('working')
     try {
-      const pcm = await (await current).stop()
+      const pcm = await pending
+      if (quitting)
+        return
       const text = await transcribe(pcm)
       if (text && !quitting) {
         state.lastText = text
         clipboard.writeText(text)
-        paste()
+        hotkey.paste()
       }
     }
     catch (error) {
@@ -58,15 +77,13 @@ export function startDictation() {
       }
     }
     finally {
-      if (!quitting)
-        update('idle')
+      update('idle')
     }
   }
 
-  const stopHotkey = startHotkey(begin, end)
   app.once('before-quit', () => {
     quitting = true
-    stopHotkey()
-    void session?.then(mic => mic.stop()).catch(() => {})
+    hotkey.stop()
+    cancel()
   })
 }

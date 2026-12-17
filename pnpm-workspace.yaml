@@ -19,5 +19,5 @@ packages:
 
 allowBuilds:
   esbuild: true
-  uiohook-napi: true
+  koffi: false
   vue-demi: true
