@@ -27,7 +27,7 @@ export async function transcribe(pcm: Buffer): Promise<string> {
 
   const { asr } = await getSettings()
   if (!asr.sk)
-    throw new Error('请先在设置中填写识别密钥')
+    throw new Error('Enter your API key in Settings first.')
 
   const vocabulary = asr.hotwords.length
     ? Object.fromEntries(asr.hotwords.map(word => [word, 4]))
@@ -65,11 +65,11 @@ export async function transcribe(pcm: Buffer): Promise<string> {
     if (res.status === 400 && body?.code === 'CLIENT_ERROR' && body.message === 'ASR_RESPONSE_HAVE_NO_WORDS')
       return ''
     const detail = typeof body?.code === 'string'
-      ? `（${body.code}）`
+      ? ` (${body.code})`
       : ''
-    throw new Error(`识别服务返回 HTTP ${res.status}${detail}`)
+    throw new Error(`Speech recognition service returned HTTP ${res.status}${detail}`)
   }
   if (typeof body?.text !== 'string')
-    throw new TypeError('识别服务未返回有效的文本结果')
+    throw new TypeError('The speech recognition service returned an invalid transcript.')
   return body.text.trim()
 }

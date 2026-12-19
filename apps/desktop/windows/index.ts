@@ -56,7 +56,7 @@ export async function openWindow(name: string, path: string, show = true): Promi
 
 /** 主页；名字同时是托盘菜单里显示的名字 */
 export function openHomeWindow(show = true): Promise<void> {
-  return openWindow('主页', '/', show)
+  return openWindow('Home', '/', show)
 }
 
 /** 存活的窗口，顺序即创建顺序 */

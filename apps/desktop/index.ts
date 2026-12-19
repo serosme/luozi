@@ -30,7 +30,7 @@ else {
       await openHomeWindow(showRequested || !asr.sk || !general.silentStart)
     })
     .catch((error) => {
-      dialog.showErrorBox('启动失败', String(error))
+      dialog.showErrorBox('Startup failed', String(error))
       app.quit()
     })
 }

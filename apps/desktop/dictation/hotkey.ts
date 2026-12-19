@@ -34,7 +34,7 @@ export function startHotkey(begin: () => void, end: () => void) {
 
   function toggle() {
     if (!win.tap(VK_CAPITAL))
-      dialog.showErrorBox('大小写切换失败', 'Windows 未能执行 CapsLock 按键，请检查当前窗口的权限。')
+      dialog.showErrorBox('Failed to toggle Caps Lock', 'Windows could not toggle Caps Lock. Check the permissions of the active window.')
   }
 
   const timerCallback = koffi.register(onTimer, koffi.pointer(win.timerProc))
@@ -84,14 +84,14 @@ export function startHotkey(begin: () => void, end: () => void) {
 
   if (!hook) {
     stop()
-    throw new Error('无法安装 CapsLock 钩子')
+    throw new Error('Failed to install the Caps Lock hook')
   }
 
   return {
     stop,
     paste() {
       if (!stopped && !win.tap(0x11, 0x56)) // Ctrl+V
-        dialog.showErrorBox('自动粘贴失败', '识别结果已复制，请手动粘贴。')
+        dialog.showErrorBox('Auto-paste failed', 'The transcript was copied to the clipboard. Paste it manually.')
     },
   }
 }

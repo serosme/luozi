@@ -73,7 +73,7 @@ export function startDictation() {
         const body = error instanceof Error
           ? error.message
           : String(error)
-        new Notification({ title: '语音输入失败', body }).show()
+        new Notification({ title: 'Dictation failed', body }).show()
       }
     }
     finally {

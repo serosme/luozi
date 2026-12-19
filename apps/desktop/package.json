@@ -12,13 +12,13 @@
   },
   "dependencies": {
     "decibri": "^5.8.0",
-    "koffi": "3.5.0"
+    "koffi": "^3.5.1"
   },
   "devDependencies": {
-    "@electron-forge/cli": "^8.1.1",
-    "@electron-forge/maker-zip": "^8.1.1",
+    "@electron-forge/cli": "^8.1.2",
+    "@electron-forge/maker-zip": "^8.1.2",
     "@tsconfig/node-ts": "^23.6.5",
     "@tsconfig/node24": "^24.0.6",
-    "electron": "^45.7.0"
+    "electron": "^45.8.2"
   }
 }
